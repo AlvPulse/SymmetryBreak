@@ -1,3 +1,4 @@
+from reroute import recursive_reroute
 import numpy as np
 from array_factor import calculate_array_factor
 from superblock import check_relaxed_equality
@@ -41,26 +42,9 @@ def evaluate_configuration(beta_k, M, gpps_vals, sb_beams, epsilon, relax_enable
             target_pps = (sb_beams[b][0] + gpps_vals[g]) % 360
             reroute_success = False
 
-            for (p0, p1, pps) in combos:
-                if check_relaxed_equality(pps, target_pps, epsilon if relax_enabled else 1e-5):
-                    seq = [p0]
-                    possible = True
-                    for n in range(1, P):
-                        pn = (p0 + n * pps) % 360
-                        found_match = False
-                        for avail_p in period_phases_selection[n]:
-                            if check_relaxed_equality(pn, avail_p, epsilon if relax_enabled else 1e-5):
-                                seq.append(avail_p)
-                                found_match = True
-                                break
-                        if not found_match:
-                            possible = False
-                            break
-
-                    if possible:
-                        beam_assignments[(g, b)] = seq
-                        reroute_success = True
-                        break
+            reroute_success, seq = recursive_reroute(combos, target_pps, period_phases_selection, P, relax_enabled, epsilon)
+            if reroute_success:
+                beam_assignments[(g, b)] = seq
 
             if not reroute_success:
                 return float('inf'), None, None

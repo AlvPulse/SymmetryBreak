@@ -1,20 +1,10 @@
+from pruning import greedy_phase_removal
 import numpy as np
 import itertools
 import math
 from scipy.optimize import differential_evolution
 from evaluation import evaluate_configuration
 from superblock import check_relaxed_equality, build_groups, generate_superblock
-
-def greedy_phase_removal(element_unique_phases, element_phase_counts, Q):
-    period_phases_selection = []
-    for n, unique_phases in enumerate(element_unique_phases):
-        if len(unique_phases) > Q:
-            counts = element_phase_counts[n]
-            sorted_phases = sorted(unique_phases, key=lambda x: (counts.get(x, 0), x), reverse=True)
-            period_phases_selection.append(tuple(sorted_phases[:Q]))
-        else:
-            period_phases_selection.append(tuple(unique_phases))
-    return period_phases_selection
 
 def run_inner_loop(beta_k, M, Q, gpps_vals, sb_beams, epsilon, relax_enabled, N):
     sb_P = len(sb_beams[0][1])
